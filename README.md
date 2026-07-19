@@ -48,9 +48,12 @@ responsive bands, with glyph-ink (not line-box) alignment throughout.
 Designed & built by enhanced Inc. / Hiromi Maeo.
 
 Derivation lineage inspired by Brent Jackson's
-[colorable](https://github.com/jxnblk/colorable),
-[hello-color](https://github.com/jxnblk/hello-color) and
-[palx](https://github.com/jxnblk/palx) (MIT).
+[colorable](https://colorable.jxnblk.com)
+([repo](https://github.com/jxnblk/colorable)),
+[hello-color](https://jxnblk.com/hello-color/)
+([repo](https://github.com/jxnblk/hello-color)) and
+[palx](https://palx.jxnblk.com)
+([repo](https://github.com/jxnblk/palx)) — MIT.
 
 APCA contrast by [Myndex](https://github.com/Myndex/apca-w3) — official
 `apca-w3` code, vendored unmodified in `vendor/` under its own license
