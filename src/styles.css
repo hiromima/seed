@@ -1,0 +1,1083 @@
+/* Seed color tool — exploration-first specimen page. Swiss 12-col grid,
+   8px baseline. Margin system: section rhythm 40px (border 1px + 39px
+   padding), kicker→content 16px, control height 32px (hex digit ink height),
+   control gap 16px, slider-group gap 32px CSS = 64 retina px (Hiromi spec #81). All ink in the pair's
+   own two colors — no gray text. The immersion surface is #page (not body):
+   artifact hosts inject unlayered body{background} that beats @layer rules. */
+@layer reset, base, components;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  button,
+  input,
+  select,
+  output,
+  summary {
+    font: inherit;
+    color: inherit;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer base {
+  :root {
+    --bl: 8px;
+    --cols: 12;
+    --gutter: 16px;
+    --margin: 48px;
+    --ctl: 32px; /* unified control height ~= hex DIGIT ink height (not the 48px line box) */
+    --colw: calc(
+      (100cqi - 11 * var(--gutter)) / 12
+    ); /* one column of the 12-col grid (inside the #explore container) */
+    --font-sans:
+      "Inter", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    --font-mono:
+      ui-monospace, "SF Mono", Menlo, monospace; /* export code only */
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    font-optical-sizing: auto;
+    font-kerning: normal;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- immersion surface ---------- */
+  #page {
+    position: relative; /* guides anchor */
+    min-block-size: 100dvh;
+    background: var(--seed-base, #002427);
+    color: var(--seed-text, #9d5554);
+    transition:
+      background-color 0.1s ease-out,
+      color 0.1s ease-out;
+  }
+
+  /* ---------- grid (verify_grid class contract) ---------- */
+  .grid,
+  .band {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    column-gap: var(--gutter);
+    inline-size: calc(100% - (var(--margin) * 2));
+    max-inline-size: 1328px; /* 12×96 + 11×16: at the cap one column = 96px =
+                                a 8px-grid multiple, so square chips (#90) and
+                                the baseline grid coexist exactly */
+    margin-inline: auto;
+  }
+  .band > * {
+    grid-column: 1 / -1;
+  }
+  /* uniform section rhythm: hairline + 39px = 40px above, 40px below */
+  section.band,
+  footer.band {
+    container-type: inline-size; /* --colw (cqi) resolves per band */
+  }
+  section.band {
+    padding-block: 40px;
+  }
+  section.band + section.band,
+  footer.band {
+    border-block-start: 1px solid currentColor;
+    padding-block-start: 39px;
+  }
+  footer.band {
+    padding-block-end: 40px;
+  }
+  #explore {
+    row-gap: 24px;
+    padding-block-start: 80px; /* page starts on the 10th baseline row */
+    container-type: inline-size; /* --colw resolves against the band width */
+  }
+  /* #explore > .cap needs NO extra nudge: the global .cap translate lands its
+     ink on the row. (The historical "translate is absorbed on this element"
+     was the retired snapGrid() JS overwriting transforms after render.) */
+
+  /* ---------- type (Inter only; line-heights on the 8px baseline) ----------
+     text-box trim is applied ONLY to the two display elements where Chrome
+     demonstrably paints the trimmed position (pixel-verified 2026-07-19).
+     On small flex-embedded text Chrome mixes trimmed layout with untrimmed
+     paint and untrimmed flex baselines — every 12/24px style therefore uses
+     plain line boxes (layout == paint == baseline), and ink positions are
+     computed from Inter's metrics (cap top = half-leading + asc - cap). */
+  .masthead,
+  .ratio {
+    text-box: trim-both cap alphabetic;
+  }
+  /* Ink nudges — put each style's CAP TOP on its layout box top (= the grid
+     line). Untrimmed line boxes carry half-leading + ascender overhead above
+     the caps; the offset is deterministic for the embedded Inter:
+     (lh - fs*1.2103)/2 + fs*0.2415. Baseline-grid compliance is a MUST
+     (Hiromi #67) and these paint-only shifts keep layout, flex baselines
+     and hit areas untouched. */
+  .kicker,
+  .cap,
+  .sliderow .lab,
+  .pcol,
+  .plabel,
+  .textbtn,
+  .chip .hx {
+    translate: 0 -3.3px; /* 12/16 — measured baseline 12.0, cap 8.73 */
+  }
+  .level,
+  .spec-bold {
+    translate: 0 -7px; /* 24/32 — measured baseline 24.5 */
+  }
+  .body {
+    translate: 0 -5.9px; /* 16/24 — measured baseline 17.5 */
+  }
+  .chip .aa {
+    translate: 0 -3px; /* 24/24 */
+  }
+  .aux label.cap {
+    translate: 0 0; /* wraps a select: the control must stay on its row;
+                       the 12px caption centers against the control instead */
+    block-size: auto; /* the 16px cap pin made the label HALF the select's
+                        height — the select then overflowed 8px above the
+                        button row (Hiromi #107). auto = the select's 32px. */
+  }
+  /* pin trimmed single-line styles to 8-mult boxes: ink top == box top ==
+     grid line; descenders paint past the box (visible overflow is fine) */
+  .kicker,
+  .cap,
+  .plabel,
+  .pcol,
+  .sliderow .lab {
+    block-size: 16px;
+  }
+  .level {
+    block-size: 24px; /* same setting as .spec-bold (Hiromi 2026-07-19 #61) */
+  }
+  .ratio {
+    block-size: 128px;
+  }
+  .spec-bold {
+    block-size: 24px;
+  }
+
+  .masthead {
+    font-weight: 200;
+    font-size: 352px;
+    line-height: 352px;
+    letter-spacing: -0.04em;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    inline-size: fit-content;
+  }
+  .ratio {
+    font-weight: 300; /* one step up from the Aa (Hiromi 2026-07-19) */
+    font-size: 176px;
+    line-height: 176px;
+    letter-spacing: -0.02em;
+  }
+  .level {
+    font-weight: 700;
+    font-size: 24px; /* set EXACTLY like .spec-bold — same size, weight and
+                        tracking as the heading text (Hiromi #61/#63) */
+    line-height: 32px;
+  }
+  .kicker {
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .cap {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .body {
+    font-size: 16px;
+    line-height: 24px;
+    max-inline-size: 48ch;
+  }
+  .spec-bold {
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  /* ---------- 01 explore: one block on the left (the numbers + how text
+     reads at that ratio), Aa on the right as a visual accent ---------- */
+  .heromet {
+    display: flex;
+    flex-direction: column;
+    gap: 16px; /* ink-to-ink after text-box trim */
+    min-inline-size: 0;
+  }
+  .heromet .level {
+    margin-block-start: 16px; /* + 16px flex gap = 32px INK gap below the
+                                 number (the .level nudge zeroes its cap-top
+                                 offset, so box gap == ink gap) */
+  }
+  .samples {
+    margin-block-start: 24px; /* + 16px flex gap = 40px ink gap */
+    display: flex;
+    flex-direction: column;
+    gap: 16px; /* related lines read as ONE specimen set (Hiromi #82) */
+  }
+  .samples .cap {
+    margin-block-start: -8px; /* paint-measured: the caption's cap line lands
+                                 24px (3 rows) under the body's last baseline —
+                                 the same related-gap rhythm as heading→lead */
+  }
+
+  /* ---------- 01 explore: color groups.
+     Proximity: kicker sits on its hex (16px), hex → sliders 16px,
+     group → group = 96px effective gutter. ---------- */
+  .controls fieldset {
+    border: 0;
+    padding: 0;
+    min-inline-size: 0;
+    margin-block-start: 40px; /* + 24px row gap = 64px from the specimen */
+  }
+  .controls legend {
+    float: left; /* takes the legend OUT of the border band: a legend
+                    normally straddles its fieldset's top border, which put
+                    the mobile hairline THROUGH/UNDER the label (#112) */
+    inline-size: 100%;
+    padding: 0;
+    margin-block-end: 16px;
+    /* the .kicker translate handles the ink nudge — "legends ignore
+       translate" was the retired snapGrid() overwriting transforms */
+  }
+  .controls legend + * {
+    clear: both; /* the float's mandatory companion: without it the hex row
+                    slid UP behind the legend (blocks ignore floats — only
+                    line boxes avoid them). Hiromi #116-#118. */
+  }
+  .hexline {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .hexinput {
+    font-weight: 400;
+    font-size: 48px;
+    line-height: 48px;
+    block-size: 48px; /* pin to the grid; NOT var(--ctl) — the 48px glyphs were clipped */
+    letter-spacing: -0.01em;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+  .sliders {
+    margin-block-start: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px; /* track -> next label ink */
+  }
+  .sliderow .lab {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    line-height: 16px;
+    margin-block-end: 8px; /* label ink -> track */
+  }
+  .sliderow .lab output {
+    font-variant-numeric: tabular-nums; /* live values must not jitter */
+  }
+  input[type="range"] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 24px;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    block-size: 2px;
+    background: currentColor;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: 4px;
+    block-size: 16px;
+    border-radius: 0;
+    border: 0;
+    background: currentColor;
+    margin-block-start: -7px;
+  }
+  input[type="range"]::-moz-range-track {
+    block-size: 2px;
+    background: currentColor;
+  }
+  input[type="range"]::-moz-range-thumb {
+    inline-size: 4px;
+    block-size: 16px;
+    border-radius: 0;
+    border: 0;
+    background: currentColor;
+  }
+
+  /* ---------- controls: EVERY control is 32px tall incl. borders ---------- */
+  button.action,
+  .lockbtn {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 15px 6px; /* asymmetric on purpose: caps paint ~1px high of
+                              the box center — measured, not the line box */
+    block-size: var(--ctl);
+  }
+  button.action.primary {
+    border-width: 2px;
+    padding: 7px 14px 5px;
+  }
+  .lockbtn[aria-pressed="true"] {
+    border-width: 2px;
+    padding: 7px 14px 5px;
+  }
+  .actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .actions .aux {
+    margin-inline-start: auto;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  /* the button row rides the 12-col grid: gaps = the grid gutter (Hiromi
+     #83). Tablet-safe default = 2 columns per button (one column only fits
+     the caps at the 1328px cap → restored at 1424px). */
+  @media (min-width: 900px) {
+    #explore .actions {
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: start;
+    }
+    #explore .actions button.action {
+      grid-column: span 2;
+      inline-size: 100%;
+      padding-inline: 0; /* fixed to the column width — caps center instead */
+      text-align: center;
+    }
+    #explore .actions .aux {
+      grid-column: 9 / 13;
+      margin-inline-start: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    #explore .aux label {
+      /* id out-specifies the base .aux label flex rule declared later */
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* both selects = the SAME width
+                                         (auto sized them unevenly — #111) */
+      column-gap: 16px;
+      align-items: center;
+    }
+    #explore .aux label .selwrap,
+    #explore .aux label select {
+      inline-size: 100%;
+    }
+    .lockbtn {
+      inline-size: var(--colw); /* same fixed width as the action buttons */
+      flex: none;
+      padding-inline: 0;
+      text-align: center;
+    }
+  }
+  @media (min-width: 1424px) {
+    #explore .actions button.action {
+      grid-column: span 1; /* one 96px column holds the caps at the cap width */
+    }
+    #explore .actions .aux {
+      grid-column: 8 / 13; /* 5 columns: the centered (wider) selects need
+                              ~500px to stay on ONE line (Hiromi #115) */
+      display: flex;
+      justify-content: flex-end;
+    }
+    #explore .aux label {
+      display: flex;
+    }
+  }
+  .aux label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .selwrap {
+    position: relative;
+    display: inline-flex;
+  }
+  .selwrap::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 16px;
+    inset-block-start: 50%;
+    translate: 0 -2px;
+    border-inline: 4px solid transparent;
+    border-block-start: 6px solid currentColor;
+    pointer-events: none;
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    font-size: 12px;
+    line-height: 16px;
+    block-size: var(--ctl);
+    padding-inline: 40px; /* symmetric: the value centers like the button
+                             caps (Hiromi #113); the ▾ lives in the right 40 */
+    text-align: center;
+  }
+
+  /* ---------- disclosures (Saved / Palette) ----------
+     NO translate anywhere in this subtree: Chrome intermittently desyncs
+     paint from layout when `translate` rides on a <summary> across
+     open/close toggles (rect says one thing, pixels another, ±4px —
+     measured 2026-07-19). Centering is done with layout (padding) and
+     baseline flex alignment instead. */
+  /* NO FLEX in the summary: Chrome seats flex TEXT items nondeterministically
+     (measured flipping between cross-center and 3px high across reloads —
+     the root cause of every "direct it, it comes back" mark/heading drift).
+     A single 32px line box is the battle-tested deterministic path: the
+     caps center sits at ~15.6 of 32 in any load. */
+  details.disclosure summary {
+    cursor: pointer;
+    display: block;
+    block-size: 32px; /* same in both states: heading never jumps on toggle;
+                         closed rule span 112px, line center ≈ 56 = the
+                         midpoint between the rules */
+    line-height: 32px;
+    white-space: nowrap;
+  }
+  details.disclosure summary .kicker,
+  details.disclosure summary .cap {
+    display: inline; /* ride the summary's single line box */
+    line-height: inherit;
+    translate: 0 0; /* the global ink nudge must not apply here */
+  }
+  details.disclosure summary .cap,
+  details.disclosure summary .mark {
+    margin-inline-start: 16px;
+  }
+  details.disclosure summary .mark {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle; /* box center to baseline - x-height/2 (16.7) */
+    translate: 0 -1.1px; /* ...onto the caps center (15.6) — inline metrics,
+                            deterministic */
+    inline-size: 16px;
+    block-size: 16px;
+    font-size: 0; /* +/- glyphs never sit on the caps' center line — draw them */
+  }
+  details.disclosure summary .mark::before,
+  details.disclosure summary .mark::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 10px;
+    block-size: 2px;
+    background: currentColor;
+    translate: -50% -50%;
+  }
+  details.disclosure summary .mark::after {
+    rotate: 90deg;
+  }
+  details.disclosure[open] summary .mark::after {
+    display: none; /* minus when open */
+  }
+  details.disclosure > .discbody {
+    padding-block: 16px 8px; /* 16 + the heading's 7.7px box remainder = 24px
+                                INK from the heading's cap bottom to the
+                                content (the related-gap rule measured in ink,
+                                not boxes — Hiromi #109); +8 below: content
+                                ink -> rule equals the rule -> heading gap */
+  }
+
+  #saved {
+    margin-block-start: 0; /* card top at 3 grid units below the heading ink */
+  }
+  #saved-note:empty,
+  #saved-empty[hidden] {
+    display: none;
+  }
+  #saved,
+  #picked {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  /* chips ride the 12-col grid (Hiromi #84): 2 columns on tablet, exactly one
+     96px column at the 1424px cap. Height = width rounded DOWN to the 8px
+     grid so the sections below stay on rows (square at the cap). */
+  @media (min-width: 900px) {
+    #saved,
+    #picked {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), 1fr);
+      column-gap: var(--gutter);
+      row-gap: 16px;
+    }
+    #saved .chipwrap,
+    #picked .chipwrap {
+      grid-column: span 2;
+    }
+    #saved .chip,
+    #picked .chip {
+      inline-size: 100%; /* out-specifies the 128px base (declared later) */
+      block-size: round(down, calc(var(--colw) * 2 + var(--gutter)), 8px);
+    }
+    #picked .pchip {
+      inline-size: 100%; /* picked tokens ride the columns too (Hiromi #89) */
+    }
+  }
+  @media (min-width: 1424px) {
+    #saved .chipwrap,
+    #picked .chipwrap {
+      grid-column: span 1;
+    }
+    #saved .chip,
+    #picked .chip {
+      block-size: round(down, var(--colw), 8px); /* 96×96 square (#90) */
+    }
+  }
+  #picked:not(:empty) {
+    margin-block: 40px 24px; /* lead is one set with the heading; chips start
+                                the next set (40), then the shade table (24) */
+  }
+  .chipwrap {
+    position: relative;
+  }
+  .chip {
+    inline-size: 128px;
+    block-size: 80px;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 7px;
+    text-align: left;
+    forced-color-adjust: none;
+  }
+  .chip[aria-pressed="true"] {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .chip .aa {
+    font-weight: 200;
+    font-size: 24px;
+    line-height: 24px;
+  }
+  .chip .hx {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .chip-del {
+    position: absolute;
+    inset-block-start: -8px;
+    inset-inline-end: -8px;
+    inline-size: 24px;
+    block-size: 24px;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    background: var(--seed-base, #002427);
+    color: var(--seed-text, #9d5554);
+    font-size: 0; /* the × glyph never centers optically — draw it instead */
+    cursor: pointer;
+    padding: 0;
+    position: absolute;
+  }
+  .chip-del::before,
+  .chip-del::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 10px;
+    block-size: 1px;
+    background: currentColor;
+    translate: -50% -50%;
+  }
+  .chip-del::before {
+    rotate: 45deg;
+  }
+  .chip-del::after {
+    rotate: -45deg;
+  }
+  .pchip {
+    block-size: var(--ctl);
+    padding-inline: 16px;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 16px;
+    forced-color-adjust: none;
+  }
+
+  #palette {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #palette:not(:empty) {
+    margin-block-start: 24px; /* lead → table breathing room; collapses with
+                                 the picked-token margin when tokens exist
+                                 (Hiromi #104 — the no-token state had ZERO
+                                 gap between the lead and the header row) */
+  }
+  .prow {
+    display: grid;
+    grid-template-columns: 72px repeat(10, 32px);
+    gap: 2px;
+    align-items: start; /* label ink top on the swatch-group top (#79) */
+  }
+  .plabel {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .pcol {
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+  }
+  .prow.phead {
+    margin-block-end: 6px; /* + box remainder + 2px gap ≈ 16px ink gap */
+  }
+  /* one color = one grid: label + fade row + shade row. The 20 swatches
+     auto-flow into 2 rows of 10; the label spans both rows and centers on
+     the pair (Hiromi #88 — supersedes the #79 ink-top alignment). */
+  .pgroup {
+    display: grid;
+    grid-template-columns: 72px repeat(10, 32px);
+    grid-template-rows: 32px 32px;
+    gap: 2px;
+    block-size: 72px; /* rows paint 66px; the 6px slack quantizes each group's
+                         stride to 80 (72 + 6 margin + 2 flex gap) so the stack
+                         is ALWAYS a grid multiple — the footer rule below the
+                         palette was 6px off the 8px grid without this */
+  }
+  .pgroup + .pgroup {
+    margin-block-start: 6px; /* each color's fade+shade pair reads as a group */
+  }
+  .pgroup .plabel {
+    grid-row: 1 / 3;
+    align-self: center;
+    translate: 0 0.35px; /* caps ink center (7.65 of the 16px box) onto the
+                            group's true center — replaces the -3.3 cap nudge */
+  }
+  .swatch {
+    inline-size: 32px;
+    aspect-ratio: 1;
+    border: 1px solid currentColor; /* the 100 cell can equal the page bg —
+                                       without a border it reads as missing */
+    border-radius: 0;
+    padding: 0;
+    cursor: pointer;
+    forced-color-adjust: none;
+  }
+  #palette-src {
+    margin-block-start: 0; /* heading + lead are ONE set (lead sits first,
+                              directly under the heading — Hiromi #72). The
+                              next-set margin lives on #picked:not(:empty) so
+                              the EMPTY state carries no phantom 40px (#80) */
+    margin-block-end: 0;
+  }
+
+  /* ---------- footer ---------- */
+  .footline {
+    display: block; /* one shared line box: buttons and text sit on ONE
+                       baseline deterministically (flex seats text items
+                       nondeterministically — same bug as the summary) */
+    line-height: 16px;
+    /* NO container translate: Chrome applied it to the buttons but not the
+       <p> captions here (paint-verified 3.3px split, #108) — each child
+       carries its own positional nudge instead */
+  }
+  .footline > * {
+    position: relative;
+    inset-block-start: -3.3px; /* ink top of the 12px line onto the grid row */
+  }
+  .footline > * {
+    display: inline-block;
+    vertical-align: top;
+  }
+  /* single-line desktop footer: a GRID row, not a line box. Chrome gives a
+     <button> and a <p> different inline baselines no matter the
+     vertical-align (top AND baseline both left the captions 3.3px low —
+     Hiromi #91/#108). Grid start-alignment pins the equal 16px boxes to the
+     same top; identical line metrics inside = glyph-exact. */
+  @media (min-width: 1424px) {
+    .footline {
+      display: grid;
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: start;
+      column-gap: 16px;
+    }
+    .footline > * {
+      display: block;
+    }
+    footer .footline > * + * {
+      margin-inline-start: 0; /* the grid gap carries the spacing — the type
+                                 selector out-specifies the 16px sibling rule
+                                 declared BELOW this block (Codex review #5:
+                                 gap+margin was silently 32px) */
+    }
+  }
+  .footline > * + * {
+    margin-inline-start: 16px;
+  }
+  .footline .cap {
+    translate: 0 0; /* the block is nudged as one unit; equal 16px boxes with
+                       vertical-align top already share one baseline — the old
+                       extra -3.3px lifted the text ABOVE the buttons on
+                       Hiromi's machine (#91) */
+  }
+  .footline .textbtn {
+    translate: 0 0;
+  }
+  .textbtn {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* ---------- dialogs ---------- */
+  dialog {
+    background: var(--seed-base, #002427);
+    color: var(--seed-text, #9d5554);
+    border: 1px solid currentColor;
+    border-radius: 0;
+    padding: 24px;
+    max-inline-size: 64ch;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+  dialog .dialog-title {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-block-end: 16px;
+  }
+  dialog .actions {
+    margin-block-start: 24px; /* was cramped against the notice (Hiromi #87) */
+    justify-content: flex-end; /* close lives on the right (#87) */
+  }
+  pre.exportpre {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    max-block-size: 320px;
+    overflow: auto;
+    white-space: pre-wrap; /* long notice lines wrap — no horizontal
+                              scrollbar (Hiromi #87) */
+    overflow-wrap: anywhere;
+    border: 1px solid currentColor;
+    padding: 15px;
+    margin-block-start: 16px;
+  }
+
+  /* ---------- grid guides (G key): columns + 8px baseline rows ---------- */
+  .guides {
+    position: absolute;
+    inset: 0; /* absolute in #page: scrolls with the design */
+    pointer-events: none;
+    opacity: 0;
+    z-index: 9;
+  }
+  .guides.on {
+    opacity: 1;
+  }
+  .guides .cols {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    column-gap: var(--gutter);
+    inline-size: calc(100% - (var(--margin) * 2));
+    max-inline-size: 1328px; /* keep in lockstep with .band */
+    margin-inline: auto;
+    block-size: 100%;
+  }
+  .guides .col {
+    background: rgb(255 0 128 / 0.08);
+  }
+  .guides .rows {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(0 255 255 / 0.14) 0 1px,
+      transparent 1px 8px
+    );
+  }
+
+  /* ---------- responsive ---------- */
+  @media (min-width: 900px) {
+    /* tablet-safe defaults: display type sized for the NARROWEST side-by-side
+       width (content 804, half ≈ 394) — the full-size Aa only enters at
+       1424px where the 1328px cap actually holds it (Hiromi iPad report) */
+    .masthead {
+      font-size: 352px;
+      line-height: 352px;
+      block-size: 256px; /* trimmed cap 256.1 — pinned to the grid */
+    }
+    .ratio {
+      font-size: 120px;
+      line-height: 120px;
+      block-size: 88px;
+    }
+    .spec-bold {
+      block-size: auto; /* this line WRAPS in narrow columns — the pin
+                           returns at 1424px. .level ("AA Large") never
+                           wraps: its pin stays, so the metric unit rhythm
+                           is IDENTICAL in every side-by-side band */
+    }
+    #explore .heromet {
+      grid-column: 1 / 7;
+      padding-inline-end: 24px;
+    }
+    #explore .masthead {
+      grid-column: 7 / 13;
+      justify-self: end;
+      align-self: start;
+      /* cap-line coincidence with the ratio is zeroed at runtime after
+         fonts.ready (sub-pixel trim rounding wobbles per width/load order —
+         a static nudge cannot pin it) */
+    }
+    .controls fieldset.controls-bg {
+      grid-column: 1 / 7;
+      padding-inline-end: 8px; /* + 16px gutter + twin 8px = 32px CSS between
+                                  the two groups = 64px in Hiromi's 2x retina
+                                  screenshots — the drawn-line spec (#59/#81)
+                                  is measured in screenshot pixels */
+    }
+    .controls fieldset.controls-text {
+      grid-column: 7 / 13;
+      padding-inline-start: 8px;
+    }
+  }
+  /* below the cap the single footer line no longer fits: GRID/ABOUT stay on
+     one line, each credit stacks below with a 16px break (Hiromi #97/#105/#106
+     — the wrapped inline-blocks overlapped the button underlines) */
+  @media (max-width: 1423px) {
+    .footline .cap {
+      display: block;
+      margin-inline-start: 0;
+      margin-block-start: 16px;
+    }
+    .footline .cap + .cap {
+      margin-block-start: 8px; /* credit→credit reads EQUAL to the
+                                  underline→credit gap (Hiromi #110) */
+    }
+  }
+  /* middle tablet: enough width for a bigger pair */
+  @media (min-width: 1104px) and (max-width: 1423px) {
+    .masthead {
+      font-size: 416px;
+      line-height: 416px;
+      block-size: 304px; /* trimmed cap 302.6 */
+    }
+    .ratio {
+      font-size: 128px;
+      line-height: 128px;
+      block-size: 96px; /* trimmed cap 93.1 */
+    }
+  }
+  /* full desktop: the 1328px cap actually holds the display pair */
+  @media (min-width: 1424px) {
+    .masthead {
+      font-size: 570px; /* 554 +8 (#86) +8 (Hiromi 2nd bump); rows below slide */
+      line-height: 570px;
+      block-size: 416px; /* trimmed cap is 414.7 — NOT a grid multiple; the
+                            pin keeps row 1 on the 8px grid so the controls
+                            row lands on rows (Hiromi #67/#77 doctrine) */
+    }
+    .ratio {
+      font-size: 176px;
+      line-height: 176px;
+      block-size: 128px;
+    }
+    .spec-bold,
+    .level {
+      block-size: 24px; /* single line guaranteed at the cap — pins return */
+    }
+  }
+  @media (max-width: 899px) {
+    /* mobile is its own Swiss layout, not a squeezed desktop: 4 columns,
+       same 8px baseline, display type scaled UP relative to the screen
+       (96px ratio / 192px Aa on ~390px ≈ bolder than the desktop ratio) */
+    :root {
+      --margin: 24px;
+      --cols: 4;
+    }
+    #explore {
+      padding-block-start: 48px;
+    }
+    .masthead {
+      font-size: 192px;
+      line-height: 192px;
+      block-size: 144px; /* trimmed cap 139.7 — pinned to the grid */
+    }
+    #explore .masthead {
+      justify-self: end; /* number left, Aa right: the desktop tension, stacked */
+    }
+    .ratio {
+      font-size: 120px;
+      line-height: 120px;
+      block-size: 88px; /* trimmed cap 87.3 — single line, safe to pin.
+                           120px keeps ratio→Aa inside a ~660px first view */
+    }
+    /* the metric unit reads TIGHT (number/level/APCA at 8px), the blocks
+       break WIDE (40px) — margin contrast (Hiromi #100) */
+    .heromet {
+      gap: 8px;
+    }
+    .heromet .level {
+      margin-block-start: 16px; /* number→level 24px (16 still read cramped —
+                                   #120); level→APCA stays the tight 8 */
+    }
+    .samples {
+      margin-block-start: 32px; /* + 8px gap = the 40px block break */
+    }
+    .hexinput {
+      font-size: 32px;
+      line-height: 32px;
+    }
+    /* the title/specimen block ends at Aa: a hairline separates it from the
+       measurement block (Hiromi #98/#112 — works as a plain border now that
+       the legend floats out of the border band). Its rhythm matches the
+       SECTION rules: 48 above the line, 48 to the label ink (#121). */
+    .controls fieldset.controls-bg {
+      margin-block-start: 24px; /* + 24px row gap = 48 above the line */
+      border-block-start: 1px solid currentColor;
+      padding-block-start: 47px; /* + 1px border = 48 to the legend ink */
+    }
+    /* the desktop block-size pins assume SINGLE-LINE text (ink-on-row math).
+       On a narrow screen these lines wrap — a pinned box then paints the next
+       element over the wrapped line (the "vow." over "Body text" break-up).
+       Release every pin; mobile reads on auto line boxes. */
+    .kicker,
+    .cap,
+    .plabel,
+    .pcol,
+    .sliderow .lab,
+    .level,
+    .spec-bold {
+      block-size: auto;
+    }
+    /* buttons: a uniform 2×2 block on the 4-col grid, gutter gaps */
+    #explore .actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    #explore .actions button.action {
+      inline-size: 100%;
+      padding-inline: 0;
+      text-align: center;
+    }
+    /* the selects: one per row, caption left, control = EXACTLY the button
+       width (the right 2-col track — Hiromi #96/#99) */
+    #explore .actions .aux {
+      grid-column: 1 / -1;
+      margin-inline-start: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .aux label {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 16px;
+      align-items: center;
+    }
+    .aux label .selwrap,
+    .aux label select {
+      inline-size: 100%;
+    }
+    /* chips: two per row, square, uniform */
+    #saved,
+    #picked {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    #saved .chip,
+    #picked .chip {
+      inline-size: 100%;
+      /* near-square, QUANTIZED: the fluid track width is fractional, so the
+         height rounds down to the 8px grid — sections below stay on rows */
+      block-size: calc((100vw - 64px) / 2); /* fallback for no round() */
+      block-size: round(down, calc((100vw - 64px) / 2), 8px);
+    }
+    #picked .pchip {
+      inline-size: 100%;
+    }
+    /* (footline stacking now lives in the shared <1424px block below) */
+    /* the 72px + 10×32px shade table is wider than a phone: scroll it inside
+       its own container instead of breaking the page */
+    #palette {
+      overflow-x: auto;
+    }
+  }
+}
+
+/* UNLAYERED on purpose — artifact hosts inject an unlayered
+   body{font:14px -apple-system...} which beats every @layer rule
+   (same lesson as the background). Later-in-document unlayered wins. */
+#page,
+dialog {
+  font-family: var(--font-sans);
+}

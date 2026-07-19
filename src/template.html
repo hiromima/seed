@@ -1,0 +1,104 @@
+<!-- @NOTICE -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seed — explore, save, derive</title>
+<!-- @CSS -->
+<!-- @IMPORTMAP -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="cvd-protanopia"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"/></filter>
+  <filter id="cvd-deuteranopia"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0"/></filter>
+  <filter id="cvd-tritanopia"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0 -0.078411 0.930809 0.147602 0 0 0.004733 0.691367 0.303900 0 0 0 0 0 1 0"/></filter>
+</svg>
+<div id="page">
+<main>
+  <section class="band controls" id="explore" aria-label="Explore">
+    <!-- left: one block — the ratio and how text actually reads at it -->
+    <div class="heromet">
+      <p class="ratio" id="ratio-value">7.42</p>
+      <p class="level" id="ratio-level">AA Large</p>
+      <p class="cap" id="apca-line"></p>
+      <div class="samples">
+        <p class="spec-bold">Sphinx of black quartz, judge my vow.</p>
+        <p class="body">Body text at 16px regular. If this paragraph reads comfortably, the pair holds for running copy — not just for display sizes.</p>
+        <p class="cap">Caption 12px — the smallest setting you would trust to this pair.</p>
+      </div>
+    </div>
+    <!-- right: Aa — visual accent -->
+    <button class="masthead" id="roll-specimen" type="button" aria-label="New color pair">Aa</button>
+    <fieldset class="controls-bg">
+      <legend class="kicker">Background</legend>
+      <div class="hexline">
+        <input type="text" class="hexinput" id="hex-base" spellcheck="false" autocomplete="off" aria-label="Background hex">
+        <button class="lockbtn" id="lock-base" type="button" aria-pressed="false">Lock</button>
+      </div>
+      <div class="sliders">
+        <div class="sliderow"><div class="lab"><label for="l-base">Lightness</label><output id="lv-l-base"></output></div><input type="range" id="l-base" min="0" max="1" step="0.001"></div>
+        <div class="sliderow"><div class="lab"><label for="c-base">Chroma</label><output id="lv-c-base"></output></div><input type="range" id="c-base" min="0" max="0.37" step="0.001"></div>
+        <div class="sliderow"><div class="lab"><label for="h-base">Hue</label><output id="lv-h-base"></output></div><input type="range" id="h-base" min="0" max="360" step="0.5"></div>
+      </div>
+    </fieldset>
+    <fieldset class="controls-text">
+      <legend class="kicker">Text</legend>
+      <div class="hexline">
+        <input type="text" class="hexinput" id="hex-text" spellcheck="false" autocomplete="off" aria-label="Text hex">
+        <button class="lockbtn" id="lock-text" type="button" aria-pressed="false">Lock</button>
+      </div>
+      <div class="sliders">
+        <div class="sliderow"><div class="lab"><label for="l-text">Lightness</label><output id="lv-l-text"></output></div><input type="range" id="l-text" min="0" max="1" step="0.001"></div>
+        <div class="sliderow"><div class="lab"><label for="c-text">Chroma</label><output id="lv-c-text"></output></div><input type="range" id="c-text" min="0" max="0.37" step="0.001"></div>
+        <div class="sliderow"><div class="lab"><label for="h-text">Hue</label><output id="lv-h-text"></output></div><input type="range" id="h-text" min="0" max="360" step="0.5"></div>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button class="action primary" id="roll" type="button">Random</button>
+      <button class="action" id="reverse" type="button">Reverse</button>
+      <button class="action" id="save" type="button">Save</button>
+      <button class="action" id="export-open" type="button">Export</button>
+      <div class="aux">
+        <label class="cap">Threshold
+          <span class="selwrap"><select id="threshold"><option value="3" selected>3 · AA Large</option><option value="4.5">4.5 · AA</option><option value="7">7 · AAA</option></select></span>
+        </label>
+        <label class="cap">Vision
+          <span class="selwrap"><select id="cvd"><option value="">Typical</option><option value="protanopia">Protanopia</option><option value="deuteranopia">Deuteranopia</option><option value="tritanopia">Tritanopia</option></select></span>
+        </label>
+      </div>
+    </div>
+    <p class="cap">Click Aa or press Space for a new pair · Z undo · L lock background · G grid</p>
+  </section>
+  <section class="band" aria-label="Saved">
+    <details class="disclosure" id="saved-d">
+      <summary><span class="kicker">Saved</span><span class="cap" id="saved-count"></span><span class="mark" aria-hidden="true"></span></summary>
+      <div class="discbody">
+        <div id="saved"></div>
+        <p class="cap" id="saved-empty">Nothing saved yet — press Save to keep the current pair as a chip.</p>
+        <p class="cap" id="saved-note"></p>
+      </div>
+    </details>
+  </section>
+  <section class="band" aria-label="Palette">
+    <details class="disclosure" id="palette-d">
+      <summary><span class="kicker">Palette</span><span class="cap" id="palette-sum"></span><span class="mark" aria-hidden="true"></span></summary>
+      <div class="discbody">
+        <p class="cap" id="palette-src"></p>
+        <div id="picked"></div>
+        <div id="palette"></div>
+      </div>
+    </details>
+  </section>
+</main>
+<footer class="band">
+  <div class="footline">
+    <button class="textbtn" id="grid-toggle" type="button" aria-pressed="false">Grid</button>
+    <button class="textbtn" id="about-open" type="button">About</button>
+    <p class="cap">Seed — designed &amp; built by enhanced Inc. / Hiromi Maeo.</p>
+    <p class="cap">Inspired by colorable · hello-color · palx (Brent Jackson, MIT). APCA by Myndex — official code.</p>
+  </div>
+</footer>
+</div>
+<dialog id="about" closedby="any" aria-labelledby="about-title"><h2 class="dialog-title" id="about-title">About</h2><p class="body">A tool for the stage before hex codes exist. One random seed; the pair, shades, harmonies, dark variant and semantic roles are all derived functions — save the seed and everything else re-derives. Designed and built by enhanced Inc. / Hiromi Maeo; derivation lineage inspired by Brent Jackson's colorable, hello-color and palx.</p><pre class="exportpre" id="notice-text"><!-- NOTICE injected by build --></pre><div class="actions"><button class="action" id="about-close" type="button">Close</button></div></dialog>
+<dialog id="export" closedby="any" aria-labelledby="export-title"><h2 class="dialog-title" id="export-title">Export</h2>
+  <span class="selwrap"><select id="export-format" aria-label="Export format"><option value="cssVars">CSS variables</option><option value="tokensJson">Design Tokens JSON</option><option value="tailwindTheme">Tailwind @theme</option><option value="ssotMarkdown">SSOT markdown</option></select></span>
+  <pre class="exportpre" id="export-out" tabindex="0"></pre>
+  <div class="actions"><button class="action primary" id="export-copy" type="button">Copy</button><button class="action" id="export-close" type="button">Close</button></div></dialog>
+<div class="guides" id="guides" aria-hidden="true"><div class="rows"></div><div class="cols"><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div></div></div>
+<!-- @MAIN -->
